@@ -178,7 +178,7 @@ describe("creating a project", () => {
 
   it("refuses a project with no title", async () => {
     const u = await open();
-    await u.type(field("Kunde (customer_id)"), "3");
+    await u.type(field("Kundennummer"), "3");
     await u.click(screen.getByRole("button", { name: "Anlegen" }));
     expect(created()).toHaveLength(0);
   });
@@ -196,13 +196,13 @@ describe("creating a project", () => {
   it("marks title and customer as required while creating", async () => {
     await open();
     expect(field("Titel").required).toBe(true);
-    expect(field("Kunde (customer_id)").required).toBe(true);
+    expect(field("Kundennummer").required).toBe(true);
   });
 
   it("treats a whitespace-only title as empty", async () => {
     const u = await open();
     await u.type(field("Titel"), "   ");
-    await u.type(field("Kunde (customer_id)"), "3");
+    await u.type(field("Kundennummer"), "3");
     await u.click(screen.getByRole("button", { name: "Anlegen" }));
     expect(created()).toHaveLength(0);
   });
@@ -210,7 +210,7 @@ describe("creating a project", () => {
   it("POSTs the new project as JSON", async () => {
     const u = await open();
     await u.type(field("Titel"), "Website-Relaunch");
-    await u.type(field("Kunde (customer_id)"), "3");
+    await u.type(field("Kundennummer"), "3");
     await u.type(field("Start"), "2026-07-01");
     await u.type(field("Ziel"), "2026-09-30");
     await u.type(screen.getByLabelText("Beschreibung"), "Kompletter Neubau");
@@ -232,7 +232,7 @@ describe("creating a project", () => {
   it("sends the customer id as a NUMBER, not the typed string", async () => {
     const u = await open();
     await u.type(field("Titel"), "Website-Relaunch");
-    await u.type(field("Kunde (customer_id)"), "3");
+    await u.type(field("Kundennummer"), "3");
     await u.click(screen.getByRole("button", { name: "Anlegen" }));
     await waitFor(() => expect(created()).toHaveLength(1));
     expect((created()[0]!.body as { customer_id: unknown }).customer_id).toBe(3);
@@ -241,7 +241,7 @@ describe("creating a project", () => {
   it("defaults a new project to the discovery phase", async () => {
     const u = await open();
     await u.type(field("Titel"), "Website-Relaunch");
-    await u.type(field("Kunde (customer_id)"), "3");
+    await u.type(field("Kundennummer"), "3");
     await u.click(screen.getByRole("button", { name: "Anlegen" }));
     await waitFor(() => expect(created()).toHaveLength(1));
     expect((created()[0]!.body as { status: string }).status).toBe("discovery");
@@ -250,7 +250,7 @@ describe("creating a project", () => {
   it("sends the chosen status", async () => {
     const u = await open();
     await u.type(field("Titel"), "Website-Relaunch");
-    await u.type(field("Kunde (customer_id)"), "3");
+    await u.type(field("Kundennummer"), "3");
     await u.selectOptions(screen.getByLabelText("Status"), "on_hold");
     await u.click(screen.getByRole("button", { name: "Anlegen" }));
     await waitFor(() => expect(created()).toHaveLength(1));
@@ -260,7 +260,7 @@ describe("creating a project", () => {
   it("clears the form and reloads on success", async () => {
     const u = await open();
     await u.type(field("Titel"), "Website-Relaunch");
-    await u.type(field("Kunde (customer_id)"), "3");
+    await u.type(field("Kundennummer"), "3");
     await u.click(screen.getByRole("button", { name: "Anlegen" }));
     await waitFor(() => expect(sent("GET", /^\/admin\/projects$/)).toHaveLength(2));
     expect(field("Titel").value).toBe("");
@@ -270,7 +270,7 @@ describe("creating a project", () => {
     respond(/^\/admin\/projects$/, { error: "nope" }, 500, "POST");
     const u = await open();
     await u.type(field("Titel"), "Website-Relaunch");
-    await u.type(field("Kunde (customer_id)"), "3");
+    await u.type(field("Kundennummer"), "3");
     await u.click(screen.getByRole("button", { name: "Anlegen" }));
     await waitFor(() => expect(toasts.length).toBe(1));
     expect(toasts[0].variant).toBe("danger");
@@ -281,7 +281,7 @@ describe("creating a project", () => {
     respond(/^\/admin\/projects$/, { error: "nope" }, 500, "POST");
     const u = await open();
     await u.type(field("Titel"), "Website-Relaunch");
-    await u.type(field("Kunde (customer_id)"), "3");
+    await u.type(field("Kundennummer"), "3");
     await u.click(screen.getByRole("button", { name: "Anlegen" }));
     await waitFor(() => expect(toasts.length).toBe(1));
     expect(sent("GET", /^\/admin\/projects$/)).toHaveLength(1);
@@ -290,7 +290,7 @@ describe("creating a project", () => {
   it("re-enables the submit button afterwards", async () => {
     const u = await open();
     await u.type(field("Titel"), "Website-Relaunch");
-    await u.type(field("Kunde (customer_id)"), "3");
+    await u.type(field("Kundennummer"), "3");
     await u.click(screen.getByRole("button", { name: "Anlegen" }));
     await waitFor(() => expect(created()).toHaveLength(1));
     await waitFor(() => expect((screen.getByRole("button", { name: "Anlegen" }) as HTMLButtonElement).disabled).toBe(false));
@@ -307,7 +307,7 @@ describe("editing a project", () => {
     const u = await open([PROJECT]);
     await startEdit(u);
     expect(field("Titel").value).toBe("Website-Relaunch");
-    expect(field("Kunde (customer_id)").value).toBe("3");
+    expect(field("Kundennummer").value).toBe("3");
     expect((screen.getByLabelText("Status") as HTMLSelectElement).value).toBe("in_progress");
     expect(field("Start").value).toBe("2026-07-01");
   });
@@ -333,12 +333,12 @@ describe("editing a project", () => {
     // customer who can currently see them.
     const u = await open([PROJECT]);
     await startEdit(u);
-    expect(field("Kunde (customer_id)").disabled).toBe(true);
+    expect(field("Kundennummer").disabled).toBe(true);
   });
 
   it("leaves the customer field editable while creating", async () => {
     await open([PROJECT]);
-    expect(field("Kunde (customer_id)").disabled).toBe(false);
+    expect(field("Kundennummer").disabled).toBe(false);
   });
 
   it("PATCHes the project it opened — it never creates a duplicate", async () => {
@@ -458,6 +458,14 @@ describe("milestones", () => {
     expect(screen.getByRole("button", { name: "Offen" })).toBeTruthy();
   });
 
+  it("lays each milestone out as a shared list row", async () => {
+    // Without the row classes the chip, the title and the delete button touch.
+    await open([PROJECT]);
+    const row = screen.getByText("Konzept").closest("li")!;
+    expect(row.classList.contains("tds-list__row")).toBe(true);
+    expect(row.parentElement!.classList.contains("tds-list")).toBe(true);
+  });
+
   it("copes with a project that has no milestones field", async () => {
     await open([{ ...PROJECT, milestones: undefined }]);
     expect(screen.getByText("Website-Relaunch")).toBeTruthy();
@@ -500,7 +508,7 @@ describe("milestones", () => {
     // would be invisible.
     const u = await open([PROJECT]);
     await u.type(field("Titel"), "Versehentlich");
-    await u.type(field("Kunde (customer_id)"), "3");
+    await u.type(field("Kundennummer"), "3");
     await u.type(msInput(), "Kickoff{Enter}");
     await waitFor(() => expect(sent("POST", /milestones$/)).toHaveLength(1));
     expect(sent("POST", /^\/admin\/projects$/)).toHaveLength(0);
