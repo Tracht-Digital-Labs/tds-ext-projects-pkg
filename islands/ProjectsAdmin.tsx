@@ -184,7 +184,7 @@ export default function ProjectsAdmin() {
             `sm:` prefix is what keeps the phone behaviour unchanged. */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="tds-field-row">Titel<input className="field-boxed" value={form.title} onChange={(e) => setForm({ ...form, title: e.target.value })} maxLength={200} required /></label>
-          <label className="tds-field-row">Kunde (customer_id)<input className="field-boxed" type="number" value={form.customer_id} onChange={(e) => setForm({ ...form, customer_id: e.target.value })} disabled={editingId !== null} required={!editingId} /></label>
+          <label className="tds-field-row">Kundennummer<input className="field-boxed" type="number" value={form.customer_id} onChange={(e) => setForm({ ...form, customer_id: e.target.value })} disabled={editingId !== null} required={!editingId} /></label>
           <label className="tds-field-row">Status
             <select className="field-boxed" value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })}>
               {P_STATUS.map((s) => <option key={s} value={s}>{PROJECT_STATUS[s]!.label}</option>)}
@@ -223,9 +223,9 @@ export default function ProjectsAdmin() {
                 </span>
               </header>
               <div className="tds-stack">
-                <AnimatedList as="ol">
+                <AnimatedList as="ol" className="tds-list">
                   {(p.milestones ?? []).map((m) => (
-                    <AnimatedItem key={m.id}>
+                    <AnimatedItem key={m.id} className="tds-list__row">
                       <button type="button" className={`chip ${resolveChipVariant(MILESTONE_STATUS[m.status]?.tone)}`} onClick={() => cycleMilestone(m)} title="Status wechseln">{MILESTONE_STATUS[m.status]?.label ?? m.status}</button>
                       <span>{m.title}</span>
                       <button type="button" className="btn btn-danger" onClick={() => setPendingMilestone(m)} aria-label="Meilenstein löschen">×</button>
